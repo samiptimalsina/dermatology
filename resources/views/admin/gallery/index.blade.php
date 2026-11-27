@@ -24,7 +24,7 @@
             <div>
                 <label class="form-label">Category</label>
                 <select name="category" class="form-input">
-                    @foreach(['clinic'=>'Clinic','treatment'=>'Treatment','team'=>'Team','events'=>'Events'] as $val=>$lbl)
+                    @foreach(array_slice($categories, 1, null, true) as $val=>$lbl)
                     <option value="{{ $val }}">{{ $lbl }}</option>
                     @endforeach
                 </select>
@@ -38,21 +38,63 @@
     </form>
 </div>
 
+<nav class="mb-5 flex flex-wrap gap-2" aria-label="Filter gallery by category">
+    @foreach($categories as $value=>$label)
+    <a href="{{ route('admin.gallery.index', $value === 'all' ? [] : ['category' => $value]) }}"
+       @class([
+           'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors',
+           'text-white shadow-sm' => $category === $value,
+           'bg-white hover:bg-slate-100' => $category !== $value,
+       ])
+       @if($category === $value) style="background:var(--primary);color:white" @else style="color:var(--text)" @endif
+       @if($category === $value) aria-current="page" @endif>
+        {{ $label }}
+        <span class="rounded-full px-2 py-0.5 text-xs {{ $category === $value ? 'bg-white/20' : 'bg-slate-100' }}">
+            {{ $value === 'all' ? $categoryCounts->sum() : $categoryCounts->get($value, 0) }}
+        </span>
+    </a>
+    @endforeach
+</nav>
+
+@if($category !== 'all' && $categoryCounts->get($category, 0) > 0)
+<div class="mb-6">
+    <form action="{{ route('admin.gallery.categories.visibility', $category) }}" method="POST"
+          class="flex max-w-md items-center justify-between gap-4 rounded-xl bg-white px-4 py-3 shadow-sm">
+        @csrf
+        @method('PATCH')
+        <div>
+            <p class="text-sm font-semibold" style="color:var(--text)">{{ $categories[$category] }}</p>
+            <p class="text-xs" style="color:var(--muted)">Show category on public gallery</p>
+        </div>
+        <input type="hidden" name="is_visible" value="0">
+        <input type="checkbox" name="is_visible" value="1"
+               @checked($categoryVisibility[$category] ?? true)
+               onchange="this.form.requestSubmit()"
+               aria-label="Show {{ $categories[$category] }} category on public gallery"
+               class="h-5 w-5 cursor-pointer accent-primary focus-visible:ring-2 focus-visible:ring-primary">
+    </form>
+</div>
+@endif
+
 {{-- Images grid --}}
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
     @forelse($images as $img)
     <div class="relative group rounded-xl overflow-hidden shadow-sm" style="aspect-ratio:1;background:var(--primary-light)">
-        <img src="{{ $img->image_url }}" alt="{{ $img->title }}" class="w-full h-full object-cover">
-        <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition"
+        <img src="{{ $img->image_url }}" alt="{{ $img->title }}" role="button" tabindex="0"
+             aria-label="View {{ $img->title ?: ucfirst($img->category) }} image"
+             data-gallery-image data-image-src="{{ $img->image_url }}"
+             data-image-title="{{ $img->title ?: ucfirst($img->category) }}"
+             class="w-full h-full object-cover cursor-zoom-in">
+        <div class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition"
              style="background:rgba(0,43,38,0.78)">
             <span class="badge badge-gray text-xs">{{ ucfirst($img->category) }}</span>
-            <form action="{{ route('admin.gallery.toggle',$img) }}" method="POST">
+            <form action="{{ route('admin.gallery.toggle',$img) }}" method="POST" class="pointer-events-auto">
                 @csrf @method('PATCH')
                 <button type="submit" class="badge {{ $img->is_active ? 'badge-green' : 'badge-red' }} cursor-pointer border-0">
                     {{ $img->is_active ? 'Active':'Hidden' }}
                 </button>
             </form>
-            <form action="{{ route('admin.gallery.destroy',$img) }}" method="POST" onsubmit="return confirm('Delete image?')">
+            <form action="{{ route('admin.gallery.destroy',$img) }}" method="POST" class="pointer-events-auto" onsubmit="return confirm('Delete image?')">
                 @csrf @method('DELETE')
                 <button type="submit" class="badge badge-red border-0 cursor-pointer">Delete</button>
             </form>
@@ -63,9 +105,111 @@
         <svg class="w-16 h-16 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
         </svg>
-        No images yet. Upload some above.
+        {{ $category === 'all' ? 'No images yet. Upload some above.' : 'No images in this category yet.' }}
     </div>
     @endforelse
 </div>
 <div class="mt-4">{{ $images->links() }}</div>
+
+<div id="gallery-lightbox" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/90 p-4"
+     role="dialog" aria-modal="true" aria-label="Gallery image viewer">
+    <button type="button" id="gallery-lightbox-close"
+            class="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            aria-label="Close image viewer">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+    </button>
+    <button type="button" id="gallery-lightbox-previous"
+            class="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:left-6"
+            aria-label="Previous image">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+    </button>
+    <figure class="flex max-h-full max-w-full flex-col items-center gap-3">
+        <img id="gallery-lightbox-image" src="" alt=""
+             class="max-h-[78vh] max-w-[85vw] rounded-lg object-contain shadow-2xl">
+        <figcaption id="gallery-lightbox-caption" class="text-center text-sm text-white"></figcaption>
+    </figure>
+    <button type="button" id="gallery-lightbox-next"
+            class="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:right-6"
+            aria-label="Next image">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+    </button>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const images = Array.from(document.querySelectorAll('[data-gallery-image]'));
+        const lightbox = document.getElementById('gallery-lightbox');
+
+        if (!images.length || !lightbox) return;
+
+        const lightboxImage = document.getElementById('gallery-lightbox-image');
+        const caption = document.getElementById('gallery-lightbox-caption');
+        let currentIndex = 0;
+        let previouslyFocusedElement = null;
+
+        function showImage(index) {
+            currentIndex = (index + images.length) % images.length;
+            const image = images[currentIndex];
+
+            lightboxImage.src = image.dataset.imageSrc;
+            lightboxImage.alt = image.dataset.imageTitle;
+            caption.textContent = image.dataset.imageTitle + ' · ' + (currentIndex + 1) + ' / ' + images.length;
+        }
+
+        function openLightbox(index) {
+            previouslyFocusedElement = document.activeElement;
+            showImage(index);
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('gallery-lightbox-close').focus();
+        }
+
+        function closeLightbox() {
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+            lightboxImage.src = '';
+            document.body.style.overflow = '';
+            previouslyFocusedElement?.focus();
+        }
+
+        images.forEach(function (image, index) {
+            image.addEventListener('click', function () {
+                openLightbox(index);
+            });
+            image.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openLightbox(index);
+                }
+            });
+        });
+
+        document.getElementById('gallery-lightbox-close').addEventListener('click', closeLightbox);
+        document.getElementById('gallery-lightbox-previous').addEventListener('click', function () {
+            showImage(currentIndex - 1);
+        });
+        document.getElementById('gallery-lightbox-next').addEventListener('click', function () {
+            showImage(currentIndex + 1);
+        });
+        lightbox.addEventListener('click', function (event) {
+            if (event.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (lightbox.classList.contains('hidden')) return;
+
+            if (event.key === 'Escape') closeLightbox();
+            if (event.key === 'ArrowLeft') showImage(currentIndex - 1);
+            if (event.key === 'ArrowRight') showImage(currentIndex + 1);
+        });
+    });
+</script>
+@endpush

@@ -6,6 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class GalleryImage extends Model
 {
+    public const CATEGORIES = [
+        'clinic' => 'Clinic',
+        'treatment' => 'Treatment',
+        'team' => 'Team',
+        'events' => 'Events',
+        'others' => 'Others',
+    ];
+
     protected $fillable = [
         'title',
         'image',
@@ -32,7 +40,7 @@ class GalleryImage extends Model
     public function getImageUrlAttribute(): string
     {
         return $this->image
-            ? asset('storage/' . $this->image)
+            ? asset('storage/'.$this->image)
             : asset('images/placeholder-gallery.jpg');
     }
 }
