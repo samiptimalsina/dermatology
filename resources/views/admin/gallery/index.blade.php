@@ -79,27 +79,40 @@
 {{-- Images grid --}}
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
     @forelse($images as $img)
-    <div class="relative group rounded-xl overflow-hidden shadow-sm" style="aspect-ratio:1;background:var(--primary-light)">
-        <img src="{{ $img->image_url }}" alt="{{ $img->title }}" role="button" tabindex="0"
+    <article class="overflow-hidden rounded-xl bg-white shadow-sm">
+        <div class="group relative overflow-hidden" style="aspect-ratio:1;background:var(--primary-light)">
+            <img src="{{ $img->image_url }}" alt="{{ $img->title }}" role="button" tabindex="0"
              aria-label="View {{ $img->title ?: ucfirst($img->category) }} image"
              data-gallery-image data-image-src="{{ $img->image_url }}"
              data-image-title="{{ $img->title ?: ucfirst($img->category) }}"
              class="w-full h-full object-cover cursor-zoom-in">
-        <div class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition"
-             style="background:rgba(0,43,38,0.78)">
-            <span class="badge badge-gray text-xs">{{ ucfirst($img->category) }}</span>
-            <form action="{{ route('admin.gallery.toggle',$img) }}" method="POST" class="pointer-events-auto">
+        </div>
+        <div class="space-y-3 p-3">
+            <form action="{{ route('admin.gallery.category', $img) }}" method="POST" class="flex items-center gap-2">
+                @csrf
+                @method('PATCH')
+                <label class="sr-only" for="gallery-category-{{ $img->id }}">Image category</label>
+                <select id="gallery-category-{{ $img->id }}" name="category" class="form-input min-w-0 flex-1 text-sm">
+                    @foreach(array_slice($categories, 1, null, true) as $value=>$label)
+                    <option value="{{ $value }}" @selected($img->category === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="btn-outline shrink-0 px-3 py-2 text-sm">Save</button>
+            </form>
+            <div class="flex items-center justify-between gap-2">
+                <form action="{{ route('admin.gallery.toggle', $img) }}" method="POST">
                 @csrf @method('PATCH')
                 <button type="submit" class="badge {{ $img->is_active ? 'badge-green' : 'badge-red' }} cursor-pointer border-0">
                     {{ $img->is_active ? 'Active':'Hidden' }}
                 </button>
             </form>
-            <form action="{{ route('admin.gallery.destroy',$img) }}" method="POST" class="pointer-events-auto" onsubmit="return confirm('Delete image?')">
+            <form action="{{ route('admin.gallery.destroy', $img) }}" method="POST" onsubmit="return confirm('Delete image?')">
                 @csrf @method('DELETE')
                 <button type="submit" class="badge badge-red border-0 cursor-pointer">Delete</button>
             </form>
+            </div>
         </div>
-    </div>
+    </article>
     @empty
     <div class="col-span-5 text-center py-16" style="color:var(--muted)">
         <svg class="w-16 h-16 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">

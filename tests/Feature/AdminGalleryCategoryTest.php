@@ -49,6 +49,7 @@ class AdminGalleryCategoryTest extends TestCase
             ->assertSee('Treatment session')
             ->assertSee('More treatment')
             ->assertDontSee('Clinic interior')
+            ->assertSee('name="category"', false)
             ->assertSee('Show Treatment category on public gallery')
             ->assertDontSee('Show Clinic category on public gallery')
             ->assertSee('2', false);
@@ -122,6 +123,56 @@ class AdminGalleryCategoryTest extends TestCase
             ->assertDontSee('Clinic interior')
             ->assertSee('Treatment session')
             ->assertDontSee('>Clinic</h2>', false);
+    }
+
+    public function test_admin_can_change_an_uploaded_images_category(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $admin = User::factory()->create();
+        $admin->givePermissionTo('manage gallery');
+        $image = GalleryImage::create([
+            'title' => 'Clinic interior',
+            'image' => 'gallery/clinic.jpg',
+            'category' => 'clinic',
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.gallery.category', $image), ['category' => 'others'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('gallery_images', [
+            'id' => $image->id,
+            'category' => 'others',
+        ]);
+    }
+
+    public function test_admin_can_toggle_and_delete_gallery_images_from_visible_card_controls(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $admin = User::factory()->create();
+        $admin->givePermissionTo('manage gallery');
+        $image = GalleryImage::create([
+            'title' => 'Clinic interior',
+            'image' => 'gallery/clinic.jpg',
+            'category' => 'clinic',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.gallery.toggle', $image))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('gallery_images', [
+            'id' => $image->id,
+            'is_active' => false,
+        ]);
+
+        $this->delete(route('admin.gallery.destroy', $image))
+            ->assertRedirect(route('admin.gallery.index'));
+
+        $this->assertDatabaseMissing('gallery_images', ['id' => $image->id]);
     }
 
     public function test_admin_gallery_rejects_unknown_category_filters(): void

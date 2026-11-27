@@ -157,6 +157,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('gallery.index');
             Route::post('/gallery', [AdminGalleryController::class, 'store'])->name('gallery.store');
             Route::patch('/gallery/categories/{category}/visibility', [AdminGalleryController::class, 'updateCategoryVisibility'])->name('gallery.categories.visibility');
+            Route::patch('/gallery/{gallery}/category', [AdminGalleryController::class, 'updateCategory'])->name('gallery.category');
             Route::delete('/gallery/{gallery}', [AdminGalleryController::class, 'destroy'])->name('gallery.destroy');
             Route::patch('/gallery/{gallery}/toggle', [AdminGalleryController::class, 'toggleActive'])->name('gallery.toggle');
         });

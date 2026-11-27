@@ -89,6 +89,17 @@ class GalleryController extends Controller
         return back()->with('success', GalleryImage::CATEGORIES[$category].' category visibility updated.');
     }
 
+    public function updateCategory(Request $request, GalleryImage $gallery): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', Rule::in(array_keys(GalleryImage::CATEGORIES))],
+        ]);
+
+        $gallery->update(['category' => $validated['category']]);
+
+        return back()->with('success', 'Image category updated.');
+    }
+
     public function destroy(GalleryImage $gallery)
     {
         $gallery->delete();
