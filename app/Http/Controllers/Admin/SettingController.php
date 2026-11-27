@@ -32,6 +32,21 @@ class SettingController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        if ($request->exists('meta_head_tags_encoded')) {
+            $encodedMetaHeadTags = $request->input('meta_head_tags_encoded');
+            $metaHeadTags = is_string($encodedMetaHeadTags) && strlen($encodedMetaHeadTags) <= 13336
+                ? base64_decode($encodedMetaHeadTags, true)
+                : false;
+
+            if ($metaHeadTags === false || strlen($metaHeadTags) > 10000) {
+                throw ValidationException::withMessages([
+                    'meta_head_tags' => 'The custom meta tags field is invalid or too long.',
+                ]);
+            }
+
+            $request->merge(['meta_head_tags' => $metaHeadTags]);
+        }
+
         $validated = $request->validate([
             'settings' => 'required|array',
             'settings.*' => 'nullable|string',

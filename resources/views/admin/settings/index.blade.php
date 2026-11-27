@@ -12,7 +12,7 @@
     $metaHeadTags = old('meta_head_tags', $settings->get('meta_head', collect())->firstWhere('key', 'meta_head_tags')?->value ?? '');
 @endphp
 
-<form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
+<form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data" data-settings-form>
     @csrf
 
     <div class="flex gap-2 overflow-x-auto pb-2 mb-6" role="tablist" aria-label="Settings sections">
@@ -75,11 +75,11 @@
 
                     {{-- Custom meta tags for the public document head --}}
                     @if($setting->key === 'meta_head_tags')
-                    <textarea name="meta_head_tags"
-                              id="setting_meta_head_tags"
+                    <textarea id="setting_meta_head_tags"
                               rows="5"
                               placeholder="<meta name=&quot;google-site-verification&quot; content=&quot;value&quot;>&#10;&lt;script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX&quot;&gt;&lt;/script&gt;"
                               class="form-input resize-y">{{ $metaHeadTags }}</textarea>
+                    <input type="hidden" name="meta_head_tags_encoded" id="meta_head_tags_encoded" disabled>
                     <p class="text-xs mt-1.5" style="color:var(--muted)">
                         Meta tags and supported Google Analytics or Tag Manager snippets are accepted. Other scripts, event handlers, and refresh redirects are rejected.
                     </p>
@@ -397,6 +397,22 @@
 </style>
 <script>
     (function () {
+        const settingsForm = document.querySelector('[data-settings-form]');
+        const metaHeadTags = document.getElementById('setting_meta_head_tags');
+        const encodedMetaHeadTags = document.getElementById('meta_head_tags_encoded');
+
+        if (settingsForm && metaHeadTags && encodedMetaHeadTags) {
+            settingsForm.addEventListener('submit', function () {
+                const bytes = new TextEncoder().encode(metaHeadTags.value);
+                const binary = Array.from(bytes, function (byte) {
+                    return String.fromCharCode(byte);
+                }).join('');
+
+                encodedMetaHeadTags.value = window.btoa(binary);
+                encodedMetaHeadTags.disabled = false;
+            });
+        }
+
         const addButton = document.getElementById('add-brand-partner');
         const rows = document.getElementById('new-brand-partner-rows');
         const template = document.getElementById('brand-partner-row-template');

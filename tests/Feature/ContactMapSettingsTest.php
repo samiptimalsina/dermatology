@@ -84,14 +84,15 @@ class ContactMapSettingsTest extends TestCase
         $settingsResponse->assertOk()
             ->assertSee('Meta Head')
             ->assertDontSee('Script URLs')
-            ->assertSee('name="meta_head_tags"', false)
+            ->assertSee('name="meta_head_tags_encoded"', false)
+            ->assertDontSee('name="meta_head_tags"', false)
             ->assertDontSee('name="settings[meta_head_tags]"', false);
-        $this->assertSame(1, substr_count($settingsResponse->getContent(), 'name="meta_head_tags"'));
+        $this->assertSame(1, substr_count($settingsResponse->getContent(), 'name="meta_head_tags_encoded"'));
 
         $this->actingAs($user)
             ->post(route('admin.settings.update'), [
                 'settings' => ['contact_address' => 'Pulchowk, Lalitpur'],
-                'meta_head_tags' => '<meta name="example" content="Clinic &amp; Care"><meta script=""></meta>',
+                'meta_head_tags_encoded' => base64_encode('<meta name="example" content="Clinic &amp; Care"><meta script=""></meta>'),
             ])
             ->assertRedirect(route('admin.settings.index'));
 
@@ -128,6 +129,23 @@ class ContactMapSettingsTest extends TestCase
             ->get(route('admin.settings.index'))
             ->assertSee($databaseMetaTags)
             ->assertDontSee($staleCachedMetaTags);
+    }
+
+    public function test_settings_manager_rejects_invalid_encoded_meta_tags(): void
+    {
+        $this->seed([RolePermissionSeeder::class, SiteSettingSeeder::class]);
+        $user = User::factory()->create();
+        $user->givePermissionTo('manage settings');
+
+        $this->actingAs($user)
+            ->from(route('admin.settings.index'))
+            ->post(route('admin.settings.update'), [
+                'settings' => ['contact_address' => 'Pulchowk, Lalitpur'],
+                'meta_head_tags_encoded' => 'not-valid-base64!',
+            ])
+            ->assertSessionHasErrors('meta_head_tags');
+
+        $this->assertDatabaseMissing('site_settings', ['key' => 'meta_head_tags']);
     }
 
     public function test_settings_manager_cannot_save_executable_markup_as_custom_meta_tags(): void
