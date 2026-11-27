@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CustomPage;
+use App\Models\GalleryImage;
 use App\Models\SeoMeta;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -219,6 +220,43 @@ class CustomPageManagementTest extends TestCase
         $this->actingAs($user)
             ->get(route('admin.seo.custom-pages.create'))
             ->assertForbidden();
+
+        $this->get(route('admin.seo.custom-pages.gallery-images'))
+            ->assertForbidden();
+    }
+
+    public function test_seo_manager_can_browse_uploaded_gallery_images_for_custom_page_content(): void
+    {
+        GalleryImage::create([
+            'title' => 'Clinic interior',
+            'image' => 'gallery/clinic.jpg',
+            'category' => 'clinic',
+            'is_active' => false,
+        ]);
+        GalleryImage::create([
+            'image' => 'gallery/treatment.jpg',
+            'category' => 'treatment',
+        ]);
+
+        $this->actingAs($this->seoManager())
+            ->getJson(route('admin.seo.custom-pages.gallery-images'))
+            ->assertOk()
+            ->assertJsonCount(2)
+            ->assertJsonFragment([
+                'url' => asset('storage/gallery/clinic.jpg'),
+                'title' => 'Clinic interior',
+                'category' => 'Clinic',
+            ])
+            ->assertJsonFragment([
+                'url' => asset('storage/gallery/treatment.jpg'),
+                'title' => 'Treatment',
+                'category' => 'Treatment',
+            ]);
+
+        $this->get(route('admin.seo.custom-pages.create'))
+            ->assertOk()
+            ->assertSee('Browse gallery images')
+            ->assertSee('gallery-picker-images');
     }
 
     private function seoManager(): User

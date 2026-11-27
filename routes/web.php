@@ -179,6 +179,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('/seo/{seo}', [SeoController::class, 'update'])->name('seo.update');
             Route::get('/seo/custom-pages/create', [AdminCustomPageController::class, 'create'])->name('seo.custom-pages.create');
             Route::post('/seo/custom-pages', [AdminCustomPageController::class, 'store'])->name('seo.custom-pages.store');
+            Route::get('/seo/custom-pages/gallery-images', [AdminCustomPageController::class, 'galleryImages'])->name('seo.custom-pages.gallery-images');
             Route::get('/seo/custom-pages/{customPage}/edit', [AdminCustomPageController::class, 'edit'])->name('seo.custom-pages.edit');
             Route::put('/seo/custom-pages/{customPage}', [AdminCustomPageController::class, 'update'])->name('seo.custom-pages.update');
             Route::delete('/seo/custom-pages/{customPage}', [AdminCustomPageController::class, 'destroy'])->name('seo.custom-pages.destroy');

@@ -24,8 +24,11 @@
             <p class="text-xs mt-1" style="color:var(--muted)">Lowercase letters, numbers, and hyphens only. Spaces at the start or end are trimmed when saved.</p>
         </div>
         <div>
-            <label class="form-label">Page Content <span style="color:#EF4444">*</span></label>
-            <textarea name="content" rows="12" class="form-input rich-editor resize-y">{{ old('content', $customPage->content) }}</textarea>
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+                <label class="form-label mb-0">Page Content <span style="color:#EF4444">*</span></label>
+                <button type="button" id="open-gallery-picker" class="btn-outline">Browse gallery images</button>
+            </div>
+            <textarea id="custom-page-content" name="content" rows="12" class="form-input rich-editor resize-y">{{ old('content', $customPage->content) }}</textarea>
         </div>
         <div>
             <label class="form-label">Meta Title</label>
@@ -85,6 +88,24 @@
         </div>
     </form>
 </div>
+
+<div id="gallery-picker" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/70 p-4"
+     role="dialog" aria-modal="true" aria-labelledby="gallery-picker-title">
+    <section class="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <header class="flex items-center justify-between gap-4 border-b p-5" style="border-color:var(--border)">
+            <div>
+                <h2 id="gallery-picker-title" class="text-lg font-bold" style="color:var(--dark)">Choose a gallery image</h2>
+                <p class="text-sm" style="color:var(--muted)">Select an image to insert it into the page content.</p>
+            </div>
+            <button type="button" id="close-gallery-picker" class="btn-outline" aria-label="Close gallery image picker">Close</button>
+        </header>
+        <div class="space-y-3 p-5">
+            <input id="gallery-picker-search" type="search" class="form-input" placeholder="Search images by title or category" autocomplete="off">
+            <p id="gallery-picker-status" class="text-sm" style="color:var(--muted)" role="status">Loading gallery images...</p>
+            <div id="gallery-picker-images" class="grid max-h-[55vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3 lg:grid-cols-4"></div>
+        </div>
+    </section>
+</div>
 @endsection
 @push('scripts')
 <script>
@@ -141,5 +162,128 @@ document.querySelectorAll('[data-icon-picker]').forEach((picker) => {
         }
     });
 });
+
+(() => {
+    const openButton = document.getElementById('open-gallery-picker');
+    const modal = document.getElementById('gallery-picker');
+    const closeButton = document.getElementById('close-gallery-picker');
+    const search = document.getElementById('gallery-picker-search');
+    const imagesGrid = document.getElementById('gallery-picker-images');
+    const status = document.getElementById('gallery-picker-status');
+    const galleryImagesUrl = @json(route('admin.seo.custom-pages.gallery-images'));
+    let galleryImages = null;
+    let previouslyFocusedElement = null;
+    let editorBookmark = null;
+
+    function closePicker() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+        previouslyFocusedElement?.focus();
+    }
+
+    function renderImages() {
+        const query = search.value.trim().toLowerCase();
+        const filteredImages = galleryImages.filter((image) =>
+            `${image.title} ${image.category}`.toLowerCase().includes(query)
+        );
+
+        imagesGrid.replaceChildren();
+
+        filteredImages.forEach((image) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'overflow-hidden rounded-xl border text-left transition hover:ring-2 hover:ring-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+            button.style.borderColor = 'var(--border)';
+            button.setAttribute('aria-label', `Insert ${image.title} (${image.category})`);
+
+            const thumbnail = document.createElement('img');
+            thumbnail.src = image.url;
+            thumbnail.alt = '';
+            thumbnail.loading = 'lazy';
+            thumbnail.className = 'h-36 w-full object-cover';
+
+            const caption = document.createElement('span');
+            caption.className = 'block truncate px-3 py-2 text-sm';
+            caption.style.color = 'var(--text)';
+            caption.textContent = `${image.title} · ${image.category}`;
+
+            button.append(thumbnail, caption);
+            button.addEventListener('click', () => {
+                const editor = window.tinymce?.get('custom-page-content');
+
+                if (!editor) {
+                    status.textContent = 'The page editor is not ready. Please wait a moment and try again.';
+                    return;
+                }
+
+                if (editorBookmark) {
+                    editor.selection.moveToBookmark(editorBookmark);
+                }
+
+                const insertedImage = document.createElement('img');
+                insertedImage.src = image.url;
+                insertedImage.alt = image.title;
+                insertedImage.loading = 'lazy';
+                editor.insertContent(insertedImage.outerHTML);
+                closePicker();
+            });
+            imagesGrid.append(button);
+        });
+
+        status.textContent = filteredImages.length
+            ? `${filteredImages.length} image${filteredImages.length === 1 ? '' : 's'} available. Click one to insert it.`
+            : 'No gallery images match your search.';
+        status.classList.toggle('hidden', filteredImages.length > 0 && query === '');
+    }
+
+    async function loadImages() {
+        if (galleryImages !== null) {
+            renderImages();
+            return;
+        }
+
+        status.textContent = 'Loading gallery images...';
+        status.classList.remove('hidden');
+
+        try {
+            const response = await fetch(galleryImagesUrl, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                throw new Error(`Gallery request failed with status ${response.status}.`);
+            }
+
+            galleryImages = await response.json();
+            renderImages();
+        } catch (error) {
+            status.textContent = 'Could not load gallery images. Please close this window and try again.';
+            console.error(error);
+        }
+    }
+
+    openButton.addEventListener('click', () => {
+        previouslyFocusedElement = document.activeElement;
+        const editor = window.tinymce?.get('custom-page-content');
+        editorBookmark = editor ? editor.selection.getBookmark() : null;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        search.focus();
+        loadImages();
+    });
+    closeButton.addEventListener('click', closePicker);
+    search.addEventListener('input', () => {
+        if (galleryImages !== null) renderImages();
+    });
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) closePicker();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.classList.contains('hidden')) closePicker();
+    });
+})();
 </script>
 @endpush

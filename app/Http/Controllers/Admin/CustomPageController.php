@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CustomPage;
+use App\Models\GalleryImage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -27,6 +29,20 @@ class CustomPageController extends Controller
     public function edit(CustomPage $customPage): View
     {
         return view('admin.seo.custom-page-form', compact('customPage'));
+    }
+
+    public function galleryImages(): JsonResponse
+    {
+        $images = GalleryImage::query()
+            ->ordered()
+            ->get()
+            ->map(static fn (GalleryImage $image): array => [
+                'url' => $image->image_url,
+                'title' => $image->title ?: (GalleryImage::CATEGORIES[$image->category] ?? 'Gallery image'),
+                'category' => GalleryImage::CATEGORIES[$image->category] ?? 'Other',
+            ]);
+
+        return response()->json($images);
     }
 
     public function update(Request $request, CustomPage $customPage): RedirectResponse
