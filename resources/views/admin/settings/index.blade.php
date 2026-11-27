@@ -78,10 +78,10 @@
                     <textarea name="meta_head_tags"
                               id="setting_meta_head_tags"
                               rows="5"
-                              placeholder="<meta name=&quot;example&quot; content=&quot;value&quot;>&#10;<meta script=&quot;&quot;></meta>"
+                              placeholder="<meta name=&quot;google-site-verification&quot; content=&quot;value&quot;>&#10;&lt;script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX&quot;&gt;&lt;/script&gt;"
                               class="form-input resize-y">{{ $metaHeadTags }}</textarea>
                     <p class="text-xs mt-1.5" style="color:var(--muted)">
-                        Enter meta tags only. Their attributes are escaped, and scripts, event handlers, and refresh redirects are rejected.
+                        Meta tags and supported Google Analytics or Tag Manager snippets are accepted. Other scripts, event handlers, and refresh redirects are rejected.
                     </p>
 
                     {{-- Color picker --}}

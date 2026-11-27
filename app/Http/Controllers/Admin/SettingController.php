@@ -182,12 +182,23 @@ class SettingController extends Controller
             libxml_use_internal_errors($previousErrorSetting);
         }
 
+        $head = $document->getElementsByTagName('head')->item(0);
         $metaTags = $document->getElementsByTagName('meta');
+        $scriptTags = $document->getElementsByTagName('script');
         preg_match_all('/<meta\b/i', $markup, $metaMarkup);
+        preg_match_all('/<script\b/i', $markup, $scriptMarkup);
+        preg_match_all('/<\/script\s*>/i', $markup, $scriptClosings);
 
-        if (! $loaded || count($metaTags) === 0 || count($metaTags) !== count($metaMarkup[0])) {
+        if (
+            ! $loaded
+            || ! ($head instanceof \DOMElement)
+            || (count($metaTags) === 0 && count($scriptTags) === 0)
+            || count($metaTags) !== count($metaMarkup[0])
+            || count($scriptTags) !== count($scriptMarkup[0])
+            || count($scriptTags) !== count($scriptClosings[0])
+        ) {
             throw ValidationException::withMessages([
-                'meta_head_tags' => 'Enter only valid meta tags.',
+                'meta_head_tags' => 'Enter valid meta tags or supported analytics scripts.',
             ]);
         }
 
@@ -195,17 +206,31 @@ class SettingController extends Controller
         $sanitizedTags = [];
 
         foreach ($document->getElementsByTagName('*') as $element) {
-            if ($element->tagName !== 'html' && $element->tagName !== 'head' && $element->tagName !== 'body' && $element->tagName !== 'meta') {
+            if (! in_array($element->tagName, ['html', 'head', 'body', 'meta', 'script'], true)) {
                 throw ValidationException::withMessages([
-                    'meta_head_tags' => 'Only meta tags are allowed in this field.',
+                    'meta_head_tags' => 'Only meta tags and supported analytics scripts are allowed.',
                 ]);
             }
         }
 
-        foreach ($metaTags as $metaTag) {
+        foreach ($head->childNodes as $element) {
+            if (! ($element instanceof \DOMElement)) {
+                continue;
+            }
+
+            if ($element->tagName === 'script') {
+                $sanitizedTags[] = $this->sanitizeAnalyticsScript($element);
+
+                continue;
+            }
+
+            if ($element->tagName !== 'meta') {
+                continue;
+            }
+
             $attributes = [];
 
-            foreach ($metaTag->attributes as $attribute) {
+            foreach ($element->attributes as $attribute) {
                 $name = strtolower($attribute->name);
 
                 if (! in_array($name, $allowedAttributes, true)) {
@@ -228,5 +253,58 @@ class SettingController extends Controller
         }
 
         return implode("\n", $sanitizedTags);
+    }
+
+    private function sanitizeAnalyticsScript(\DOMElement $script): string
+    {
+        if ($script->hasAttribute('src')) {
+            $source = $script->getAttribute('src');
+            $url = parse_url($source);
+            parse_str($url['query'] ?? '', $query);
+
+            $allowedSource = is_array($url)
+                && strtolower($url['scheme'] ?? '') === 'https'
+                && strtolower($url['host'] ?? '') === 'www.googletagmanager.com'
+                && ! isset($url['user'], $url['pass'], $url['port'], $url['fragment'])
+                && in_array($url['path'] ?? '', ['/gtag/js', '/gtm.js'], true)
+                && preg_match('/\Aid=(?:G|GTM)-[A-Z0-9]{6,}\z/', $url['query'] ?? '') === 1
+                && count($query) === 1
+                && isset($query['id'])
+                && trim($script->textContent) === ''
+                && $script->hasAttribute('async')
+                && $script->attributes->length === 2;
+
+            if (! $allowedSource) {
+                throw ValidationException::withMessages([
+                    'meta_head_tags' => 'Only asynchronous Google Analytics or Tag Manager scripts are allowed.',
+                ]);
+            }
+
+            $escapedSource = htmlspecialchars($source, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+
+            return '<script async src="'.$escapedSource.'"></script>';
+        }
+
+        $bootstrapPattern = <<<'REGEX'
+~\A
+window \. dataLayer \s* = \s* window \. dataLayer \s* \|\| \s* \[ \s* \] \s* ;
+\s* function \s+ gtag \s* \( \s* \) \s* \{ \s* dataLayer \. push \s* \( \s* arguments \s* \) \s* ; \s* \}
+\s* gtag \s* \( \s* (['"]) js \1 \s* , \s* new \s+ Date \s* \( \s* \) \s* \) \s* ;
+(?: \s* gtag \s* \( \s* (['"]) config \2 \s* , \s* (['"]) G-[A-Z0-9]{6,} \3 \s* \) \s* ; )?
+\s* \z
+~x
+REGEX;
+        $scriptContent = trim($script->textContent);
+
+        if (
+            $script->attributes->length !== 0
+            || preg_match($bootstrapPattern, $scriptContent) !== 1
+        ) {
+            throw ValidationException::withMessages([
+                'meta_head_tags' => 'Only the standard Google Analytics data-layer bootstrap is allowed inline.',
+            ]);
+        }
+
+        return '<script>'.$scriptContent.'</script>';
     }
 }

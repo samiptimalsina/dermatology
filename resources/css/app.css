@@ -157,6 +157,7 @@ h1,h2,h3,h4,h5,h6 {
   font-size: .85rem;
   text-decoration: none;
 }
+.nav-dropdown-item .material-symbols-outlined { font-size: 18px; }
 .nav-dropdown-item:hover { background: var(--primary-light); color: var(--primary); }
 
 /* ── CTA button in navbar — responsive ── */

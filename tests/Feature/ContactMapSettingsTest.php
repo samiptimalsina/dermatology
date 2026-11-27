@@ -121,6 +121,58 @@ class ContactMapSettingsTest extends TestCase
         $this->assertDatabaseMissing('site_settings', ['key' => 'meta_head_tags']);
     }
 
+    public function test_settings_manager_can_save_the_supported_google_analytics_snippet(): void
+    {
+        $this->seed([RolePermissionSeeder::class, SiteSettingSeeder::class]);
+        $user = User::factory()->create();
+        $user->givePermissionTo('manage settings');
+        $snippet = <<<'HTML'
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-JQ0WZCC0XX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+HTML;
+        $expected = <<<'HTML'
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-JQ0WZCC0XX"></script>
+<script>window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());</script>
+HTML;
+
+        $this->actingAs($user)
+            ->post(route('admin.settings.update'), [
+                'settings' => ['contact_address' => 'Pulchowk, Lalitpur'],
+                'meta_head_tags' => $snippet,
+            ])
+            ->assertRedirect(route('admin.settings.index'));
+
+        $this->assertSame(
+            $expected,
+            SiteSetting::query()->where('key', 'meta_head_tags')->value('value')
+        );
+        $this->get(route('home'))
+            ->assertSee($expected, false);
+    }
+
+    public function test_settings_manager_cannot_save_untrusted_external_scripts(): void
+    {
+        $this->seed([RolePermissionSeeder::class, SiteSettingSeeder::class]);
+        $user = User::factory()->create();
+        $user->givePermissionTo('manage settings');
+
+        $this->actingAs($user)
+            ->from(route('admin.settings.index'))
+            ->post(route('admin.settings.update'), [
+                'settings' => ['contact_address' => 'Pulchowk, Lalitpur'],
+                'meta_head_tags' => '<script async src="https://attacker.example/script.js"></script>',
+            ])
+            ->assertSessionHasErrors('meta_head_tags');
+
+        $this->assertDatabaseMissing('site_settings', ['key' => 'meta_head_tags']);
+    }
+
     public function test_new_logo_upload_becomes_active_and_favicon_is_rendered_and_replaced(): void
     {
         Storage::fake('public');
