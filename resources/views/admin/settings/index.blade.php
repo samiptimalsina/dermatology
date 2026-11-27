@@ -9,7 +9,7 @@
     }
     $brandPartners = json_decode(App\Models\SiteSetting::get('brand_partners', '[]'), true);
     $brandPartners = is_array($brandPartners) ? $brandPartners : [];
-    $metaHeadTags = old('meta_head_tags', App\Models\SiteSetting::get('meta_head_tags', ''));
+    $metaHeadTags = old('meta_head_tags', $settings->get('meta_head', collect())->firstWhere('key', 'meta_head_tags')?->value ?? '');
 @endphp
 
 <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">

@@ -8,6 +8,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -102,6 +103,31 @@ class ContactMapSettingsTest extends TestCase
         $this->get(route('home'))
             ->assertSee('<meta name="example" content="Clinic &amp; Care">', false)
             ->assertSee('<meta script="">', false);
+    }
+
+    public function test_settings_form_renders_database_meta_tags_when_cache_is_stale(): void
+    {
+        $this->seed([RolePermissionSeeder::class, SiteSettingSeeder::class]);
+        $user = User::factory()->create();
+        $user->givePermissionTo('manage settings');
+        $databaseMetaTags = '<meta name="google-site-verification" content="current-value">';
+        $staleCachedMetaTags = '<meta name="google-site-verification" content="stale-value">';
+
+        SiteSetting::updateOrCreate(
+            ['key' => 'meta_head_tags'],
+            [
+                'value' => $databaseMetaTags,
+                'type' => 'textarea',
+                'group' => 'meta_head',
+                'label' => 'Custom Meta Tags',
+            ]
+        );
+        Cache::put('setting_meta_head_tags', $staleCachedMetaTags, 3600);
+
+        $this->actingAs($user)
+            ->get(route('admin.settings.index'))
+            ->assertSee($databaseMetaTags)
+            ->assertDontSee($staleCachedMetaTags);
     }
 
     public function test_settings_manager_cannot_save_executable_markup_as_custom_meta_tags(): void
