@@ -864,8 +864,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (window.tinymce) {
         tinymce.init({
             selector: '.rich-editor', height: 320, menubar: false,
-            plugins: 'advlist autolink lists link image code preview',
-            toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code preview',
+            plugins: 'advlist autolink lists link image table code preview',
+            toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code preview',
             block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6;Preformatted=pre',
             style_formats: [
                 { title: 'Heading 1', block: 'h1' },

@@ -391,6 +391,7 @@ class CustomPage extends Model
         'meta_title',
         'meta_description',
         'no_index',
+        'schema_markup',
         'is_published',
         'show_on_menu',
         'menu_icon',

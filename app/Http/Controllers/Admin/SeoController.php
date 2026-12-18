@@ -68,6 +68,7 @@ class SeoController extends Controller
             'og_description' => 'nullable|string|max:500',
             'canonical_url' => 'nullable|url|max:300',
             'no_index' => 'boolean',
+            'schema_markup' => 'nullable|string|json|max:20000',
         ];
 
         if ($seo->page === 'about') {

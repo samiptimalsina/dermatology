@@ -26,15 +26,37 @@ class SeoMetaSlugTest extends TestCase
             ->get(route('admin.seo.edit', $seo))
             ->assertOk()
             ->assertSee('name="slug"', false)
-            ->assertSee('value="about"', false);
+            ->assertSee('value="about"', false)
+            ->assertSee('Schema Markup (JSON-LD)');
 
         $this->put(route('admin.seo.update', $seo), [
             'slug' => 'about-the-clinic',
             'meta_title' => 'About the clinic',
             'meta_description' => 'Learn about the clinic.',
+            'schema_markup' => '{"@context":"https://schema.org","@type":"AboutPage","name":"About the clinic"}',
         ])->assertRedirect(route('admin.seo.index'));
 
         $this->assertSame('about-the-clinic', $seo->refresh()->slug);
+        $this->assertSame(
+            '{"@context":"https://schema.org","@type":"AboutPage","name":"About the clinic"}',
+            $seo->schema_markup
+        );
+    }
+
+    public function test_seo_schema_markup_must_be_valid_json(): void
+    {
+        $seo = $this->seoRecord('about');
+
+        $this->actingAs($this->seoManager())
+            ->put(route('admin.seo.update', $seo), [
+                'slug' => 'about',
+                'meta_title' => 'About the clinic',
+                'meta_description' => 'Learn about the clinic.',
+                'schema_markup' => '{"@type":',
+            ])
+            ->assertSessionHasErrors('schema_markup');
+
+        $this->assertNull($seo->refresh()->schema_markup);
     }
 
     public function test_seo_slug_must_be_unique_and_url_safe(): void

@@ -12,6 +12,13 @@
         $seoOgDesc   = isset($seo) && $seo ? $seo->og_description : null;
         $seoOgImage  = isset($seo) && $seo ? $seo->og_image : null;
         $seoCanon    = isset($seo) && $seo ? $seo->canonical_url : null;
+        $seoSchema   = isset($seo) && $seo ? $seo->schema_markup : null;
+        $seoSchemaJson = $seoSchema
+            ? json_encode(
+                json_decode($seoSchema, true, 512, JSON_THROW_ON_ERROR),
+                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+            )
+            : null;
         $siteName    = $globalSettings->get('site_name','Aakar Dermatology');
         $siteDesc    = $globalSettings->get('site_description','Comprehensive Medical & Aesthetic Dermatology Services in Lalitpur');
         $uploadedLogos = json_decode($globalSettings->get('site_logos', '[]'), true) ?: [];
@@ -67,6 +74,11 @@
       "medicalSpecialty": "Dermatology"
     }
     </script>
+
+    @if($seoSchemaJson)
+    {{-- Per-page structured data --}}
+    <script type="application/ld+json">{!! $seoSchemaJson !!}</script>
+    @endif
 
     {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

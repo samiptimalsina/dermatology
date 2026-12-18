@@ -23,6 +23,7 @@ class SeoMeta extends Model
         'og_image',
         'canonical_url',
         'no_index',
+        'schema_markup',
     ];
 
     protected $casts = [

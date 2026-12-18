@@ -92,6 +92,7 @@ class CustomPageController extends Controller
             'content' => ['required', 'string'],
             'meta_title' => ['nullable', 'string', 'max:200'],
             'meta_description' => ['nullable', 'string', 'max:500'],
+            'schema_markup' => ['nullable', 'string', 'json', 'max:20000'],
             'no_index' => ['boolean'],
             'is_published' => ['boolean'],
             'show_on_menu' => ['boolean'],

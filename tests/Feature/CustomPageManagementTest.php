@@ -38,6 +38,7 @@ class CustomPageManagementTest extends TestCase
             'content' => '<p>Opening hours and appointment information.</p>',
             'meta_title' => 'Clinic Hours | Aakar Dermatology',
             'meta_description' => 'Find clinic hours and appointment information.',
+            'schema_markup' => '{"@context":"https://schema.org","@type":"WebPage","name":"Clinic Hours"}',
             'is_published' => '1',
             'no_index' => '0',
         ])->assertRedirect(route('admin.seo.index'));
@@ -49,12 +50,15 @@ class CustomPageManagementTest extends TestCase
             'title' => 'Clinic Hours',
             'slug' => 'clinic-hours',
             'is_published' => true,
+            'schema_markup' => '{"@context":"https://schema.org","@type":"WebPage","name":"Clinic Hours"}',
         ]);
 
         $this->get('/clinic-hours')
             ->assertOk()
             ->assertSee('Clinic Hours')
-            ->assertSee('Opening hours and appointment information.');
+            ->assertSee('Opening hours and appointment information.')
+            ->assertSee('application/ld+json', false)
+            ->assertSee('"@type":"WebPage"', false);
 
         $this->get('/sitemap.xml')
             ->assertOk()
@@ -84,6 +88,20 @@ class CustomPageManagementTest extends TestCase
         ])->assertSessionHasErrors('slug');
 
         $this->assertDatabaseCount('custom_pages', 1);
+    }
+
+    public function test_custom_page_schema_markup_must_be_valid_json(): void
+    {
+        $this->actingAs($this->seoManager())
+            ->post(route('admin.seo.custom-pages.store'), [
+                'title' => 'Clinic Hours',
+                'slug' => 'clinic-hours',
+                'content' => '<p>Hours</p>',
+                'schema_markup' => '{"@type":',
+            ])
+            ->assertSessionHasErrors('schema_markup');
+
+        $this->assertDatabaseCount('custom_pages', 0);
     }
 
     public function test_seo_manager_can_update_and_delete_a_custom_page(): void

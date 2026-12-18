@@ -154,6 +154,11 @@
                 <input type="url" name="canonical_url" value="{{ old('canonical_url',$seo->canonical_url) }}" class="form-input" placeholder="https://aakardermatology.com/page">
             </div>
             <div>
+                <label class="form-label">Schema Markup (JSON-LD)</label>
+                <textarea name="schema_markup" rows="10" class="form-input resize-y font-mono text-sm" maxlength="20000" placeholder='{"@context":"https://schema.org","@type":"WebPage","name":"Page name"}'>{{ old('schema_markup', $seo->schema_markup) }}</textarea>
+                <p class="text-xs mt-1" style="color:var(--muted)">Paste valid JSON-LD for this page. It will be added as a structured-data script in the page head.</p>
+            </div>
+            <div>
                 <label class="flex items-center gap-2 text-sm cursor-pointer">
                     <input type="hidden" name="no_index" value="0">
                     <input type="checkbox" name="no_index" value="1" {{ old('no_index',$seo->no_index) ? 'checked':'' }}>

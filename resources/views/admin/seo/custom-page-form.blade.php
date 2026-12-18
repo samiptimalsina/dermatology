@@ -39,6 +39,11 @@
             <textarea name="meta_description" rows="3" class="form-input resize-none" maxlength="500">{{ old('meta_description', $customPage->meta_description) }}</textarea>
         </div>
         <div>
+            <label class="form-label">Schema Markup (JSON-LD)</label>
+            <textarea name="schema_markup" rows="10" class="form-input resize-y font-mono text-sm" maxlength="20000" placeholder='{"@context":"https://schema.org","@type":"WebPage","name":"Page name"}'>{{ old('schema_markup', $customPage->schema_markup) }}</textarea>
+            <p class="text-xs mt-1" style="color:var(--muted)">Paste valid JSON-LD for this page. It will be added as a structured-data script in the page head.</p>
+        </div>
+        <div>
             <label class="form-label" for="menu-icon-search">Frontend Menu Icon</label>
             <input type="hidden" name="menu_icon" id="menu-icon-value" value="{{ old('menu_icon', $customPage->menu_icon ?? 'document') }}" required>
             <div class="relative" data-icon-picker>
