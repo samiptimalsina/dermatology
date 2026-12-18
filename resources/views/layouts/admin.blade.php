@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#006E61">
     <title>@yield('title','Dashboard') | Aakar Admin</title>
+    @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
@@ -430,9 +431,9 @@
         {{-- Brand --}}
         <div class="p-5 border-b" style="border-color:rgba(255,255,255,.08)">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3" style="text-decoration:none">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden"
                      style="background:linear-gradient(135deg,var(--primary),var(--accent))">
-                    <span class="text-white font-bold text-lg" style="font-family:'Playfair Display',serif">AR</span>
+                    @include('partials.admin-brand-icon', ['textClass' => 'text-lg'])
                 </div>
                 <div>
                     <div class="font-bold text-sm text-white" style="font-family:'Playfair Display',serif">AAKAR</div>
@@ -522,8 +523,8 @@
 
         {{-- Center: brand --}}
         <a href="{{ route('admin.dashboard') }}" class="mobile-header-brand" style="text-decoration:none">
-            <div class="mobile-header-avatar">
-                <span class="text-white font-bold text-base" style="font-family:'Playfair Display',serif">AR</span>
+            <div class="mobile-header-avatar overflow-hidden">
+                @include('partials.admin-brand-icon', ['textClass' => 'text-base'])
             </div>
             <div>
                 <div class="font-bold text-sm text-white" style="font-family:'Playfair Display',serif;line-height:1.1">AAKAR</div>
@@ -599,9 +600,9 @@
     {{-- Drawer header --}}
     <div class="p-4 flex items-center justify-between border-b" style="border-color:rgba(255,255,255,.08)">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden"
                  style="background:linear-gradient(135deg,var(--primary),var(--accent))">
-                <span class="text-white font-bold" style="font-family:'Playfair Display',serif">AR</span>
+                @include('partials.admin-brand-icon', ['textClass' => ''])
             </div>
             <div>
                 <div class="font-bold text-sm text-white" style="font-family:'Playfair Display',serif">AAKAR</div>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login | Aakar Dermatology</title>
+    @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
@@ -113,8 +114,8 @@
     <div class="login-card">
 
         {{-- Logo --}}
-        <div class="login-logo">
-            <span class="text-white font-bold text-2xl" style="font-family:'Playfair Display',serif">AR</span>
+        <div class="login-logo overflow-hidden">
+            @include('partials.admin-brand-icon', ['textClass' => 'text-2xl'])
         </div>
 
         <div class="text-center mb-7">
