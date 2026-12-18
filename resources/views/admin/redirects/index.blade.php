@@ -19,6 +19,9 @@
             <div class="px-5 py-4 border-b" style="border-color:var(--border); background:var(--primary-light)">
                 <h2 class="font-bold text-lg" style="color:var(--dark)">Redirect List</h2>
             </div>
+            @if($redirects->isEmpty())
+            <p class="text-center py-12 px-5" style="color:var(--muted)">No redirects yet. Add one from the form.</p>
+            @else
             <div class="overflow-x-auto">
                 <table class="admin-table w-full min-w-[680px]">
                     <thead>
@@ -32,7 +35,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($redirects as $redirect)
+                        @foreach($redirects as $redirect)
                             <tr>
                                 <td class="font-medium break-all" style="color:var(--primary)">
                                     <a href="{{ url($redirect->from_path) }}" target="_blank" rel="noopener" style="color:inherit">{{ $redirect->from_path }}</a>
@@ -62,14 +65,11 @@
                                     </div>
                                 </td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center py-12" style="color:var(--muted)">No redirects yet. Add one from the form.</td>
-                            </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>
+            @endif
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border p-5 self-start" style="border-color:var(--border)">
