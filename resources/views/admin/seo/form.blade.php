@@ -155,8 +155,8 @@
             </div>
             <div>
                 <label class="form-label">Schema Markup (JSON-LD)</label>
-                <textarea name="schema_markup" rows="10" class="form-input resize-y font-mono text-sm" maxlength="20000" placeholder='{"@@context":"https://schema.org","@type":"WebPage","name":"Page name"}'>{{ old('schema_markup', $seo->schema_markup) }}</textarea>
-                <p class="text-xs mt-1" style="color:var(--muted)">Paste valid JSON-LD for this page. It will be added as a structured-data script in the page head.</p>
+                <textarea name="schema_markup" rows="10" class="form-input resize-y font-mono text-sm" placeholder='{"@@context":"https://schema.org","@type":"WebPage","name":"Page name"}'>{{ old('schema_markup', $seo->schema_markup) }}</textarea>
+                <p class="text-xs mt-1" style="color:var(--muted)">Paste JSON-LD, or full <code>&lt;script&gt;</code> tags. It is added to the page head exactly as entered.</p>
             </div>
             <div>
                 <label class="flex items-center gap-2 text-sm cursor-pointer">

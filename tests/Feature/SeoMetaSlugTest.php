@@ -43,7 +43,7 @@ class SeoMetaSlugTest extends TestCase
         );
     }
 
-    public function test_seo_schema_markup_must_be_valid_json(): void
+    public function test_seo_schema_markup_is_saved_without_json_validation(): void
     {
         $seo = $this->seoRecord('about');
 
@@ -52,11 +52,11 @@ class SeoMetaSlugTest extends TestCase
                 'slug' => 'about',
                 'meta_title' => 'About the clinic',
                 'meta_description' => 'Learn about the clinic.',
-                'schema_markup' => '{"@type":',
+                'schema_markup' => '<script type="application/ld+json">{"@type":"AboutPage"}</script>',
             ])
-            ->assertSessionHasErrors('schema_markup');
+            ->assertSessionHasNoErrors();
 
-        $this->assertNull($seo->refresh()->schema_markup);
+        $this->assertSame('<script type="application/ld+json">{"@type":"AboutPage"}</script>', $seo->refresh()->schema_markup);
     }
 
     public function test_seo_slug_must_be_unique_and_url_safe(): void

@@ -90,18 +90,25 @@ class CustomPageManagementTest extends TestCase
         $this->assertDatabaseCount('custom_pages', 1);
     }
 
-    public function test_custom_page_schema_markup_must_be_valid_json(): void
+    public function test_custom_page_schema_markup_is_stored_and_output_exactly_as_entered(): void
     {
+        $schemaScript = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage"}</script>';
+
         $this->actingAs($this->seoManager())
             ->post(route('admin.seo.custom-pages.store'), [
                 'title' => 'Clinic Hours',
                 'slug' => 'clinic-hours',
                 'content' => '<p>Hours</p>',
-                'schema_markup' => '{"@type":',
+                'schema_markup' => $schemaScript,
+                'is_published' => '1',
             ])
-            ->assertSessionHasErrors('schema_markup');
+            ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseCount('custom_pages', 0);
+        $this->assertDatabaseHas('custom_pages', ['slug' => 'clinic-hours', 'schema_markup' => $schemaScript]);
+
+        $this->get('/clinic-hours')
+            ->assertOk()
+            ->assertSee($schemaScript, false);
     }
 
     public function test_seo_manager_can_update_and_delete_a_custom_page(): void

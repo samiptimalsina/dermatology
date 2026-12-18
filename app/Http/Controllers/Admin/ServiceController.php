@@ -98,7 +98,7 @@ class ServiceController extends Controller
             'image' => 'nullable|image|max:2048',
             'meta_title' => 'nullable|string|max:200',
             'meta_description' => 'nullable|string|max:500',
-            'schema_markup' => 'nullable|string|json|max:20000',
+            'schema_markup' => 'nullable|string',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer|min:0',

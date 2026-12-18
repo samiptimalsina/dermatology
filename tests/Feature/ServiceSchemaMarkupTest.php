@@ -27,7 +27,7 @@ class ServiceSchemaMarkupTest extends TestCase
             ->assertOk()
             ->assertSee('Schema Markup (JSON-LD)');
 
-        $schema = '{"@context":"https://schema.org","@type":"FAQPage","name":"Peel FAQ </script>"}';
+        $schema = '{"@context":"https://schema.org","@type":"FAQPage","name":"Peel FAQ"}';
 
         $this->put(route('admin.services.update', $service), [
             'title' => 'Chemical Peeling',
@@ -43,11 +43,10 @@ class ServiceSchemaMarkupTest extends TestCase
 
         $this->get(route('our-services.show', $service))
             ->assertOk()
-            ->assertSee('"@type":"FAQPage"', false)
-            ->assertDontSee('Peel FAQ </script>', false);
+            ->assertSee('<script type="application/ld+json">'.$schema.'</script>', false);
     }
 
-    public function test_invalid_service_schema_markup_is_rejected(): void
+    public function test_service_schema_script_tags_are_saved_and_output_as_entered(): void
     {
         $service = Service::query()->create([
             'title' => 'Hydra Facial',
@@ -61,8 +60,13 @@ class ServiceSchemaMarkupTest extends TestCase
                 'title' => 'Hydra Facial',
                 'category' => 'skin',
                 'short_description' => 'Facial.',
-                'schema_markup' => '{not valid json',
-            ])->assertSessionHasErrors('schema_markup');
+                'schema_markup' => '<script type="application/ld+json">{"@type":"MedicalProcedure"}</script>',
+                'is_active' => '1',
+            ])->assertSessionHasNoErrors();
+
+        $this->get(route('our-services.show', $service))
+            ->assertOk()
+            ->assertSee('<script type="application/ld+json">{"@type":"MedicalProcedure"}</script>', false);
     }
 
     private function serviceManager(): User

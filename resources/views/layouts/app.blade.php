@@ -13,12 +13,8 @@
         $seoOgImage  = isset($seo) && $seo ? $seo->og_image : null;
         $seoCanon    = isset($seo) && $seo ? $seo->canonical_url : null;
         $seoSchema   = ($customSchemaMarkup ?? null) ?: (isset($seo) && $seo ? $seo->schema_markup : null);
-        $seoSchemaJson = $seoSchema
-            ? json_encode(
-                json_decode($seoSchema, true, 512, JSON_THROW_ON_ERROR),
-                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
-            )
-            : null;
+        $seoSchema   = is_string($seoSchema) ? trim($seoSchema) : null;
+        $seoSchemaIsMarkup = $seoSchema !== null && str_starts_with($seoSchema, '<');
         $siteName    = $globalSettings->get('site_name','Aakar Dermatology');
         $siteDesc    = $globalSettings->get('site_description','Comprehensive Medical & Aesthetic Dermatology Services in Lalitpur');
         $uploadedLogos = json_decode($globalSettings->get('site_logos', '[]'), true) ?: [];
@@ -76,9 +72,13 @@
 
     @stack('json_ld')
 
-    @if($seoSchemaJson)
-    {{-- Per-page structured data --}}
-    <script type="application/ld+json">{!! $seoSchemaJson !!}</script>
+    @if($seoSchema)
+    {{-- Per-page structured data (output exactly as entered in admin) --}}
+    @if($seoSchemaIsMarkup)
+    {!! $seoSchema !!}
+    @else
+    <script type="application/ld+json">{!! $seoSchema !!}</script>
+    @endif
     @endif
 
     {{-- Google Fonts --}}
