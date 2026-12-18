@@ -4,6 +4,12 @@
 @section('meta_description', $service->meta_description ?? $service->short_description)
 @section('canonical_url', $canonicalUrl)
 
+@push('json_ld')
+<script type="application/ld+json">
+    @json($schemaMarkup, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+</script>
+@endpush
+
 @section('content')
 
 <section class="page-hero py-14">
@@ -31,7 +37,7 @@
                          class="w-full h-full object-cover">
                 </div>
                 @endif
-                <div style="color:var(--text);line-height:1.9;font-size:1.05rem">
+                <div class="rich-content" style="color:var(--text);line-height:1.9;font-size:1.05rem">
                     <p class="text-lg font-medium mb-6" style="color:var(--muted)">{{ $service->short_description }}</p>
                     @if($service->full_description)
                     {!! $service->full_description !!}

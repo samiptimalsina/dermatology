@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HandleUrlRedirects;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Redirect unauthenticated users to admin login
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
+
+        // Admin-managed URL redirects (runs before routing so unknown URLs can redirect too)
+        $middleware->append(HandleUrlRedirects::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

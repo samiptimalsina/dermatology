@@ -66,6 +66,11 @@
                 <label class="form-label">Meta Description</label>
                 <textarea name="meta_description" rows="2" class="form-input resize-none">{{ old('meta_description',$service->meta_description) }}</textarea>
             </div>
+            <div class="sm:col-span-2">
+                <label class="form-label" for="service_schema_markup">Schema Markup (JSON-LD)</label>
+                <textarea id="service_schema_markup" name="schema_markup" rows="10" class="form-input resize-y font-mono text-sm" maxlength="20000" placeholder='{"@@context":"https://schema.org","@type":"MedicalProcedure","name":"Service name"}'>{{ old('schema_markup', $service->schema_markup) }}</textarea>
+                <p class="text-xs mt-1" style="color:var(--muted)">Paste valid JSON-LD for this service. It is added as a structured-data script in the service page's head.</p>
+            </div>
         </div>
 
         <div class="flex gap-6">

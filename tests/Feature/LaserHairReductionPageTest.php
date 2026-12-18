@@ -48,6 +48,9 @@ class LaserHairReductionPageTest extends TestCase
         $this->get('/our-services/')
             ->assertOk()
             ->assertSee('Our Services')
+            ->assertSee('"@type":"ItemList"', false)
+            ->assertSee('"numberOfItems":21', false)
+            ->assertSee('"name":"Laser Hair Reduction"', false)
             ->assertSee(
                 'href="'.route('our-services.index').'/"',
                 false
@@ -56,6 +59,8 @@ class LaserHairReductionPageTest extends TestCase
         $this->get('/our-services/laser-hair-reduction/')
             ->assertOk()
             ->assertSee('Laser Hair Reduction')
+            ->assertSee('"@type":["MedicalProcedure","Service"]', false)
+            ->assertSee('"name":"Laser Hair Reduction"', false)
             ->assertSee(
                 'href="'.route('our-services.show', 'laser-hair-reduction').'/"',
                 false

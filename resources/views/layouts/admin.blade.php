@@ -44,6 +44,7 @@
             ],
             'Settings' => [
                 ['route'=>'admin.seo.index',           'match'=>'admin.seo.*',                'label'=>'SEO',          'icon'=>'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
+                ['route'=>'admin.redirects.index',     'match'=>'admin.redirects.*',          'label'=>'Redirects',    'icon'=>'M13 7l5 5m0 0l-5 5m5-5H6'],
                 ['route'=>'admin.why-choose-us.index', 'match'=>'admin.why-choose-us.*',      'label'=>'Why Us',       'icon'=>'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
                 ['route'=>'admin.settings.index',      'match'=>'admin.settings.*',           'label'=>'Settings',     'icon'=>'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z'],
             ],
@@ -59,6 +60,7 @@
                 'admin.before-afters.*' => 'manage before-afters',
                 'admin.team.*' => 'manage team',
                 'admin.seo.*' => 'manage seo',
+                'admin.redirects.*' => 'manage seo',
                 'admin.why-choose-us.*' => 'manage why-us',
                 'admin.settings.*' => 'manage settings',
                 'admin.users.*' => 'manage users',
@@ -865,7 +867,11 @@ document.addEventListener('DOMContentLoaded', function () {
         tinymce.init({
             selector: '.rich-editor', height: 320, menubar: false,
             plugins: 'advlist autolink lists link image table code preview',
-            toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code preview',
+            toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | table tableprops tablerowheader tableinsertrowafter tableinsertcolafter tabledeleterow tabledeletecol tabledelete | code preview',
+            toolbar_mode: 'wrap',
+            table_toolbar: 'tableprops tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol | tablemergecells tablesplitcells',
+            table_default_styles: { width: '100%', 'border-collapse': 'collapse' },
+            table_header_type: 'sectionCells',
             block_formats: 'Paragraph=p;Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6;Preformatted=pre',
             style_formats: [
                 { title: 'Heading 1', block: 'h1' },
@@ -874,7 +880,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 { title: 'Paragraph', block: 'p' },
                 { title: 'Blockquote', block: 'blockquote' }
             ],
-            content_style: 'body{font-family:Inter,sans-serif;color:#1A2B29;} h1{font-size:2.25rem;line-height:1.2;margin:1rem 0;} h2{font-size:1.8rem;line-height:1.3;margin:.9rem 0;} h3{font-size:1.4rem;line-height:1.35;margin:.8rem 0;} p{margin:0 0 1rem;} img{max-width:100%;height:auto;}',
+            content_style: 'body{font-family:Inter,sans-serif;color:#1A2B29;} h1{font-size:2.25rem;line-height:1.2;margin:1rem 0;} h2{font-size:1.8rem;line-height:1.3;margin:.9rem 0;} h3{font-size:1.4rem;line-height:1.35;margin:.8rem 0;} p{margin:0 0 1rem;} img{max-width:100%;height:auto;} table{width:100%;border-collapse:collapse;margin:0 0 1rem;} th,td{border:1px solid #D1DDDB;padding:.5rem .75rem;text-align:left;vertical-align:top;} th{background:#F1F6F5;font-weight:600;}',
             images_upload_handler: function (blobInfo) {
                 return new Promise(function (resolve) {
                     var reader = new FileReader();

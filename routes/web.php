@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TeamMemberController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\UrlRedirectController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController as AdminVideoController;
 use App\Http\Controllers\Frontend\AboutController;
@@ -183,6 +184,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/seo/custom-pages/{customPage}/edit', [AdminCustomPageController::class, 'edit'])->name('seo.custom-pages.edit');
             Route::put('/seo/custom-pages/{customPage}', [AdminCustomPageController::class, 'update'])->name('seo.custom-pages.update');
             Route::delete('/seo/custom-pages/{customPage}', [AdminCustomPageController::class, 'destroy'])->name('seo.custom-pages.destroy');
+
+            Route::get('/redirects', [UrlRedirectController::class, 'index'])->name('redirects.index');
+            Route::post('/redirects', [UrlRedirectController::class, 'store'])->name('redirects.store');
+            Route::put('/redirects/{redirect}', [UrlRedirectController::class, 'update'])->name('redirects.update');
+            Route::delete('/redirects/{redirect}', [UrlRedirectController::class, 'destroy'])->name('redirects.destroy');
+            Route::patch('/redirects/{redirect}/toggle', [UrlRedirectController::class, 'toggleActive'])->name('redirects.toggle');
         });
 
         // Why Choose Us

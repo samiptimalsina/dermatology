@@ -897,6 +897,17 @@ h1,h2,h3,h4,h5,h6 {
 .policy-content h3 { color: var(--primary); font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
 .policy-content p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
 
+/* Tables inserted via the admin rich-text editor */
+.rich-content table { width: 100% !important; max-width: 100%; border-collapse: collapse; margin: 0 0 1.5rem; font-size: .95rem; line-height: 1.6; }
+.rich-content th,
+.rich-content td { border: 1px solid var(--border); padding: .6rem .85rem; text-align: left; vertical-align: top; }
+.rich-content th,
+.rich-content thead td { background: var(--bg); color: var(--dark); font-weight: 600; }
+.rich-content tbody tr:nth-child(even) td { background: #fafcfc; }
+@media (max-width: 640px) {
+  .rich-content table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+}
+
 /* ────────────────────────────────────
    FOOTER
 ──────────────────────────────────── */

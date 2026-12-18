@@ -37,7 +37,7 @@
                 </div>
                 @endif
 
-                <div style="color:var(--text);line-height:1.9;font-size:1.05rem">
+                <div class="rich-content" style="color:var(--text);line-height:1.9;font-size:1.05rem">
                     <p class="text-lg font-medium mb-6" style="color:var(--muted)">{{ $blog->excerpt }}</p>
                     {!! $blog->content !!}
                 </div>

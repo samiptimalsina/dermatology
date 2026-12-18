@@ -12,7 +12,7 @@
         $seoOgDesc   = isset($seo) && $seo ? $seo->og_description : null;
         $seoOgImage  = isset($seo) && $seo ? $seo->og_image : null;
         $seoCanon    = isset($seo) && $seo ? $seo->canonical_url : null;
-        $seoSchema   = isset($seo) && $seo ? $seo->schema_markup : null;
+        $seoSchema   = ($customSchemaMarkup ?? null) ?: (isset($seo) && $seo ? $seo->schema_markup : null);
         $seoSchemaJson = $seoSchema
             ? json_encode(
                 json_decode($seoSchema, true, 512, JSON_THROW_ON_ERROR),
@@ -26,6 +26,22 @@
         $headerLogo  = $defaultLogo;
         $footerLogo  = $defaultLogo;
         $managedMenuPages = App\Models\SeoMeta::whereIn('page', ['videos', 'privacy_policy', 'terms_and_conditions'])->get()->keyBy('page');
+        $localBusinessSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'MedicalBusiness',
+            'name' => $siteName,
+            'description' => $siteDesc,
+            'url' => url('/'),
+            'telephone' => $globalSettings->get('contact_phone'),
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => 'Lalitpur',
+                'addressCountry' => 'NP',
+                'streetAddress' => $globalSettings->get('contact_address', 'Lalitpur Metropolitan City'),
+            ],
+            'openingHours' => $globalSettings->get('contact_hours', 'Mo-Fr 09:00-18:00'),
+            'medicalSpecialty' => 'Dermatology',
+        ];
     @endphp
     <meta name="robots" content="{{ $seoNoIndex ? 'noindex,nofollow' : 'index,follow' }}">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -57,23 +73,10 @@
 
     {{-- Schema.org Local Business --}}
     <script type="application/ld+json">
-    {
-      "@@context": "https://schema.org",
-      "@@type": "MedicalBusiness",
-      "name": "{{ $siteName }}",
-      "description": "{{ $siteDesc }}",
-      "url": "{{ url('/') }}",
-      "telephone": "{{ $globalSettings->get('contact_phone') }}",
-      "address": {
-        "@@type": "PostalAddress",
-        "addressLocality": "Lalitpur",
-        "addressCountry": "NP",
-        "streetAddress": "{{ $globalSettings->get('contact_address','Lalitpur Metropolitan City') }}"
-      },
-      "openingHours": "{{ $globalSettings->get('contact_hours','Mo-Fr 09:00-18:00') }}",
-      "medicalSpecialty": "Dermatology"
-    }
+    @json($localBusinessSchema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
     </script>
+
+    @stack('json_ld')
 
     @if($seoSchemaJson)
     {{-- Per-page structured data --}}

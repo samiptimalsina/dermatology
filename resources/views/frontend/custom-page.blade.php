@@ -13,7 +13,7 @@
 </section>
 <section class="py-16" style="background:var(--bg)">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <article class="bg-white rounded-2xl p-6 sm:p-10 shadow-sm policy-content" style="border:1px solid var(--border)">
+        <article class="bg-white rounded-2xl p-6 sm:p-10 shadow-sm policy-content rich-content" style="border:1px solid var(--border)">
             {!! $customPage->content !!}
         </article>
     </div>

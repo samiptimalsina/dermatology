@@ -75,6 +75,7 @@ class ServiceController extends Controller
     public function destroy(Service $service)
     {
         $service->delete();
+
         return redirect()->route('admin.services.index')
             ->with('success', 'Service deleted.');
     }
@@ -82,23 +83,25 @@ class ServiceController extends Controller
     public function toggleActive(Service $service)
     {
         $service->update(['is_active' => ! $service->is_active]);
+
         return back()->with('success', 'Service status updated.');
     }
 
     private function validateService(Request $request, ?int $ignoreId = null): array
     {
         return $request->validate([
-            'title'             => 'required|string|max:200',
-            'category'          => 'required|in:skin,hair,laser,surgical,general',
+            'title' => 'required|string|max:200',
+            'category' => 'required|in:skin,hair,laser,surgical,general',
             'short_description' => 'required|string|max:500',
-            'full_description'  => 'nullable|string',
-            'icon'              => 'nullable|string|max:50',
-            'image'             => 'nullable|image|max:2048',
-            'meta_title'        => 'nullable|string|max:200',
-            'meta_description'  => 'nullable|string|max:500',
-            'is_featured'       => 'boolean',
-            'is_active'         => 'boolean',
-            'sort_order'        => 'integer|min:0',
+            'full_description' => 'nullable|string',
+            'icon' => 'nullable|string|max:50',
+            'image' => 'nullable|image|max:2048',
+            'meta_title' => 'nullable|string|max:200',
+            'meta_description' => 'nullable|string|max:500',
+            'schema_markup' => 'nullable|string|json|max:20000',
+            'is_featured' => 'boolean',
+            'is_active' => 'boolean',
+            'sort_order' => 'integer|min:0',
         ]);
     }
 }
